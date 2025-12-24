@@ -3,9 +3,9 @@ package app
 import (
 	"os"
 
+	"github.com/KomisarzRyba/wtf/internal/app/list"
 	"github.com/KomisarzRyba/wtf/internal/events"
 	"github.com/KomisarzRyba/wtf/internal/parsing"
-	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -20,17 +20,15 @@ type Model struct {
 type modelConfig struct {
 	bufferCapacity   int
 	messageFieldName string
-	eventsPerPage    int
 }
 
 // NewModel creates a new Model with the given configuration.
 func NewModel(cfg modelConfig) Model {
-	delegate := newEventItemDelegate()
-	list := list.New([]list.Item{}, delegate, 0, 0)
-	list.Title = "Events"
+	eventBuffer := events.NewEventBuffer(cfg.bufferCapacity)
+	list := list.NewModel(eventBuffer)
 
 	return Model{
-		eventBuffer: events.NewEventBuffer(cfg.bufferCapacity),
+		eventBuffer: eventBuffer,
 		// TODO: make parser type configurable
 		eventParser: parsing.NewJSONParser(parsing.WithMessageKey(cfg.messageFieldName)),
 		eventChan:   make(chan events.Event),

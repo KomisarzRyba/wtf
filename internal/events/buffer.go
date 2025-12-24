@@ -43,12 +43,18 @@ func (eb *EventBuffer) Get(index int) Event {
 	return eb.buf[i]
 }
 
-// Items returns a slice of all events in the buffer in order.
-func (eb *EventBuffer) Items() []Event {
-	events := make([]Event, eb.size)
-	for i := 0; i < eb.size; i++ {
-		events[i] = eb.Get(i)
+// Events returns a slice of all events in the buffer in appended order.
+func (eb *EventBuffer) Events() []Event {
+	if eb.size == 0 {
+		return []Event{}
 	}
+	if eb.head < eb.tail {
+		return eb.buf[eb.head:eb.tail]
+	}
+
+	events := make([]Event, eb.size)
+	n := copy(events, eb.buf[eb.head:])
+	copy(events[n:], eb.buf[:eb.tail])
 	return events
 }
 

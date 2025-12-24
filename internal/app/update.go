@@ -8,15 +8,22 @@ import (
 // Update handles messages and updates the model accordingly.
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.list.SetSize(msg.Width, msg.Height)
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "q", "ctrl+c":
+			return m, tea.Quit
+
+		case "up", "k":
+			m.list.CursorUp()
+			return m, nil
+
+		case "down", "j":
+			m.list.CursorDown()
+			return m, nil
+		}
 	case events.Event:
 		m.eventBuffer.Push(msg)
-		items := append(m.list.Items(), &EventItem{event: msg})
-		return m, tea.Batch(
-			m.list.SetItems(items),
-			readEventCmd(m.eventChan),
-		)
+		return m, readEventCmd(m.eventChan)
 	}
 
 	var cmd tea.Cmd
